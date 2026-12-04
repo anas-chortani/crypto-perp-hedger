@@ -1,0 +1,15 @@
+flowchart TD
+    S([Tick]) --> B[Read spot balance<br/>of base asset]
+    B --> P[Read perp position<br/>signed, base units]
+    P --> D["net delta = hedge_ratio x spot + perp"]
+    D --> Q{"|delta - target| > threshold?"}
+    Q -- no --> W[Log and wait poll_interval]
+    Q -- yes --> Z["size = min(|deviation|, max_order_size)<br/>rounded down to lot step"]
+    Z --> M{size >= min_order_size?}
+    M -- no --> W
+    M -- yes --> O[Place perp order<br/>SELL if too long, BUY if too short<br/>market or IOC with slippage cap]
+    O --> R[Record in CSV journal + log]
+    R --> W
+    W --> S
+    O -. exchange error .-> EH[Count error, back off<br/>stop after N in a row]
+    EH --> W

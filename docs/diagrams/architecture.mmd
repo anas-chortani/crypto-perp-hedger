@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph Config
+        Y[config.yml<br/>strategy + venues]
+        E[.env<br/>API keys]
+    end
+    Y --> L[config.py<br/>pydantic validation]
+    E --> L
+    L --> A[app.py<br/>CLI + safety guard]
+    A --> H[Hedger<br/>strategy loop]
+    H --> I{{ExchangeClient<br/>interface}}
+    I --> P[PaperExchange<br/>+ PaperMarket simulator]
+    I --> C[CcxtExchange<br/>adapter]
+    C --> X[(ccxt)]
+    X --> V[Binance / Bybit / OKX ...<br/>testnet or live]
+    H --> J[TradeJournal<br/>data/trades.csv]
+    H --> G[Logging<br/>console + logs/]
