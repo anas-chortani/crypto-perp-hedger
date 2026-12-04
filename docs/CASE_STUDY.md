@@ -4,7 +4,7 @@
 
 > **Project type:** personal portfolio project (working prototype). It has not been deployed for a client,
 > has not traded real money, and has no production users. All figures below come from the bot's simulated
-> paper mode or its automated test suite.
+> paper mode, its automated test suite or one short Bybit demo session with test funds.
 
 ## 1. Project overview
 
@@ -47,8 +47,10 @@ developers who need a clean, tested starting point for an exchange-agnostic trad
 
 ## 6. My role and responsibilities
 
-Project owner, developed with AI assistance (Claude, by Anthropic). The repository began as an unfinished skeleton (a logger, an order/trade data model and a
-stub exchange loader) whose core modules were missing, so it could not run. I:
+Project owner, working with AI assistance (Claude, by Anthropic), which wrote much of the code, tests and
+documentation under my direction. I set the requirements, strategy and safety choices, and approved the
+verification runs on my machine and Bybit demo account. The repository began as an unfinished skeleton (a logger, an order/trade data model and a
+stub exchange loader) whose core modules were missing, so it could not run. The AI-assisted work:
 
 - audited the skeleton and kept its useful parts (data model, info/error logging design);
 - designed and wrote the strategy, exchange interface, paper exchange simulator and ccxt adapter;

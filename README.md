@@ -12,6 +12,7 @@
 > Binance demo trading, Bybit testnet, via [ccxt](https://github.com/ccxt/ccxt)) has been run
 > once on **Bybit demo trading** (10 ticks, test funds only); the Binance demo and Bybit testnet environments
 > are only verified offline.
+> It is not production-ready, and nothing here has been run with real money.
 > See [Current limitations](#current-limitations).
 
 ![Paper-mode run](assets/portfolio/screenshots/terminal-paper-run.png)
@@ -265,6 +266,17 @@ ruff check .
 
 ![Test results](assets/portfolio/screenshots/pytest-results.png)
 
+### Verified and not verified
+
+| Verified | Not verified |
+|---|---|
+| 79 automated tests passing, 97% line coverage, CI on Linux and Windows (Python 3.10, 3.13, 3.14) | Live trading with real funds: never run |
+| Paper mode, end to end (simulated data) | Partial-fill handling, IOC orders and outages on a real exchange |
+| One 10-tick Bybit demo session (test funds, `hedge_ratio: 0.05`): 5 of 5 market orders filled, 0 errors, 0.050 BTC short confirmed by the exchange | Long-duration reliability |
+| Binance demo / Bybit testnet endpoint switching (offline only) | Any run on Binance demo or Bybit testnet; profitability |
+
+![Bybit demo run](assets/portfolio/screenshots/bybit-demo-run.png)
+
 ## Security considerations
 
 - Paper mode is the default and needs no keys. Live trading needs two separate explicit opt-ins.
@@ -303,8 +315,12 @@ ruff check .
 **Anas Chortani** — Python developer focusing on crypto trading bots and API automation.
 Upwork: [profile](https://www.upwork.com/freelancers/~01e45e3bf23c055d35) · GitHub: [anas-chortani](https://github.com/anas-chortani)
 
-This repository started as an unfinished bot skeleton (logger, data model and exchange-loader stub). The
-strategy, exchange connectors, configuration, tests, documentation and tooling were written in December 2026.
+This repository started as an unfinished bot skeleton (logger, data model and exchange-loader stub). In
+December 2026 it was developed into this project with AI assistance: Anas Chortani owns the project and set its
+requirements, strategy and safety choices; the verification runs were made with their approval on their machine
+and Bybit demo account;
+Claude (Anthropic) wrote much of the code, tests and documentation under that direction. Some commits carry a
+Claude co-author line; the absence of one does not mean no AI assistance was used.
 
 ## License
 
