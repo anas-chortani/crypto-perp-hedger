@@ -1,11 +1,11 @@
 # Testnet example: Bybit demo trading, test funds only. Copy to conf/strategy/config.testnet.yml.
 #
-# 1. Create a Bybit account, switch to "Demo Trading" (top-right menu), create an API key there
-#    (permissions: Contracts/Unified Trading - Orders & Positions; NO withdrawals).
-# 2. In demo trading, buy a little BTC on spot (e.g. 0.01) so there is inventory to hedge.
-# 3. Put the key in .env as BYBIT_DEMO_API_KEY / BYBIT_DEMO_API_SECRET.
-# 4. perp-hedger -c conf/strategy/config.testnet.yml --check     (read-only, no orders)
-# 5. perp-hedger -c conf/strategy/config.testnet.yml -n 10       (places test orders)
+# 1. Create a Bybit account, switch to "Demo Trading", and create an API key while in demo mode
+#    (read-write, trading permissions only; NO withdrawals). Bybit credits demo accounts with
+#    test funds, including 1 BTC, which is the spot inventory this config hedges.
+# 2. Put the key in .env as BYBIT_DEMO_API_KEY / BYBIT_DEMO_API_SECRET.
+# 3. perp-hedger -c conf/strategy/config.testnet.yml --check     (read-only, no orders)
+# 4. perp-hedger -c conf/strategy/config.testnet.yml -n 10       (places test orders)
 #
 # Binance: use exchange: binance (spot) and binanceusdm (perp) with keys from demo.binance.com.
 mode: testnet
@@ -26,8 +26,8 @@ perp:
   api_secret_env: BYBIT_DEMO_API_SECRET
 
 strategy:
-  hedge_ratio: 1.0
-  target_delta: 0            # no spot BTC? set -0.003 to watch it open a small short
+  hedge_ratio: 0.05          # hedge 5% of the BTC balance: a small, quick demo (0.05 BTC short for 1 BTC)
+  target_delta: 0
   rebalance_threshold: 0.002 # BTC; keep above the exchange minimum order size
   min_order_size: 0.001      # Bybit BTCUSDT perp minimum (check with --check)
   max_order_size: 0.01
