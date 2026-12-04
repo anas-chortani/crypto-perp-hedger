@@ -6,6 +6,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.13-blue)
 ![Tests](https://img.shields.io/badge/tests-56%20passing-brightgreen)
 ![Mode](https://img.shields.io/badge/default-paper%20trading-orange)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 > Status: working prototype. Paper mode (fully simulated) is tested end to end. Exchange testnet/live
 > connectivity goes through [ccxt](https://github.com/ccxt/ccxt) and is covered by mocked tests only; it
@@ -283,7 +284,7 @@ strategy, exchange connectors, configuration, tests, documentation and tooling w
 
 ## License
 
-_To be decided (see `docs/PROJECT_HANDOVER.md`)._
+MIT — see [LICENSE](LICENSE).
 
 **Disclaimer:** this software is provided for educational and demonstration purposes. Trading
 cryptocurrencies and derivatives carries significant risk. Nothing here is financial advice.
