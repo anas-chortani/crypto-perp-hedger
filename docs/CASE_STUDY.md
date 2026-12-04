@@ -125,14 +125,16 @@ These are the only results claimed, and all were produced in December 2026:
 - In a 200-tick seeded paper simulation with the example config, net delta returned inside the ±0.02 BTC band
   after every hedge once the initial 1 BTC position had been hedged (the first hedge is capped at 0.5 BTC per
   order, so the initial position takes two ticks). These numbers come from simulated data, not a market.
+- One 10-tick Bybit demo session (test funds, 2026-12-04): 5 market orders of 0.01 BTC filled, net delta went from
+  0.050 to 0.000 with 0 exchange errors, and the exchange reported the matching -0.050 BTC position.
 
-Not verified: behaviour on a live test exchange (demo/testnet) or a live account, latency, and profitability (the bot is a
+Not verified: longer demo sessions, IOC orders, Binance demo, a live account, latency, and profitability (the bot is a
 risk-management tool, not a profit strategy).
 
 ## 13. Limitations
 
 One asset pair per process; REST polling rather than WebSockets; no funding-rate, margin or liquidation
-monitoring; no historical backtester; testnet mode not yet run against a live test exchange. See the README for details.
+monitoring; no historical backtester; testnet mode exercised in one short Bybit demo session only. See the README for details.
 
 ## 14. Potential commercial applications
 

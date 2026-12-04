@@ -9,8 +9,9 @@
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 > Status: working prototype. Paper mode (fully simulated) is tested end to end. Testnet mode (Bybit and
-> Binance demo trading, Bybit testnet, via [ccxt](https://github.com/ccxt/ccxt)) is implemented and its
-> endpoint switching is verified offline, but it **has not yet been run against a live test exchange**.
+> Binance demo trading, Bybit testnet, via [ccxt](https://github.com/ccxt/ccxt)) has been run
+> once on **Bybit demo trading** (10 ticks, test funds only); the Binance demo and Bybit testnet environments
+> are only verified offline.
 > See [Current limitations](#current-limitations).
 
 ![Paper-mode run](assets/portfolio/screenshots/terminal-paper-run.png)
@@ -277,8 +278,10 @@ ruff check .
 
 ## Current limitations
 
-- **Not yet run against a live test exchange.** Endpoint switching is verified with real ccxt objects offline,
-  and exchange responses with mocks; a `--check` and a short demo run on Bybit are the next verification step.
+- **Live-test coverage is one short session.** On 2026-12-04, `--check` and a 10-tick run succeeded on Bybit demo
+  trading: 5 market orders of 0.01 BTC filled, net delta went from 0.050 to 0.000, 0 exchange errors, and a second
+  `--check` confirmed the -0.050 BTC position. IOC orders, partial fills, reconnects and long runs were not
+  exercised there. Binance demo and Bybit testnet are verified offline only; live mode has never been run.
 - One hedge pair per process; no multi-asset portfolio hedging.
 - Polling over REST; no WebSocket streaming of balances or fills.
 - No funding-rate awareness, margin/liquidation monitoring or position reconciliation after partial fills.
@@ -288,7 +291,7 @@ ruff check .
 
 ## Future improvements
 
-- Run and document a session on Bybit demo trading (`--check`, then a 10-tick run).
+- Run longer demo sessions, including IOC orders, and a first session on Binance demo trading.
 - WebSocket feeds (ccxt.pro) for faster reaction.
 - Funding-rate and margin-ratio monitoring with alerts (e.g. Telegram).
 - Historical backtest mode using recorded prices and fills.
