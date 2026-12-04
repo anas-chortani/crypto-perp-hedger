@@ -2,7 +2,7 @@
 
 **A Python bot that keeps a crypto spot inventory delta-neutral by automatically adjusting a short perpetual futures position.**
 
-[![CI](https://github.com/OWNER/crypto-perp-hedger/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/crypto-perp-hedger/actions/workflows/ci.yml)
+[![CI](https://github.com/anas-chortani/crypto-perp-hedger/actions/workflows/ci.yml/badge.svg)](https://github.com/anas-chortani/crypto-perp-hedger/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.14-blue)
 ![Tests](https://img.shields.io/badge/tests-79%20passing-brightgreen)
 ![Mode](https://img.shields.io/badge/default-paper%20trading-orange)
@@ -167,7 +167,7 @@ Requires Python 3.10 or newer and Git.
 **Windows (PowerShell)**
 
 ```powershell
-git clone https://github.com/OWNER/crypto-perp-hedger.git
+git clone https://github.com/anas-chortani/crypto-perp-hedger.git
 cd crypto-perp-hedger
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1      # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
@@ -177,7 +177,7 @@ pip install -e ".[dev]"
 **macOS / Linux**
 
 ```bash
-git clone https://github.com/OWNER/crypto-perp-hedger.git
+git clone https://github.com/anas-chortani/crypto-perp-hedger.git
 cd crypto-perp-hedger
 python3 -m venv .venv
 source .venv/bin/activate
@@ -300,7 +300,7 @@ ruff check .
 ## Author
 
 **Anas Chortani** — Python developer focusing on crypto trading bots and API automation.
-Upwork: _add profile link_ · GitHub: _add profile link_
+GitHub: [anas-chortani](https://github.com/anas-chortani)
 
 This repository started as an unfinished bot skeleton (logger, data model and exchange-loader stub). The
 strategy, exchange connectors, configuration, tests, documentation and tooling were written in December 2026.
