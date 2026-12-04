@@ -151,7 +151,7 @@ crypto-perp-hedger/
 ├── conf/strategy/config.testnet.example.yml  # Bybit demo example
 ├── tests/                     # 79 pytest tests, no network needed
 ├── scripts/plot_paper_run.py  # generates the paper-run chart
-├── docs/                      # case study, diagrams, handover notes
+├── docs/                      # case study, diagrams
 ├── assets/portfolio/          # screenshots and diagrams
 ├── .github/workflows/ci.yml
 ├── .env.example
@@ -300,7 +300,7 @@ ruff check .
 ## Author
 
 **Anas Chortani** — Python developer focusing on crypto trading bots and API automation.
-GitHub: [anas-chortani](https://github.com/anas-chortani)
+Upwork: [profile](https://www.upwork.com/freelancers/~01e45e3bf23c055d35) · GitHub: [anas-chortani](https://github.com/anas-chortani)
 
 This repository started as an unfinished bot skeleton (logger, data model and exchange-loader stub). The
 strategy, exchange connectors, configuration, tests, documentation and tooling were written in December 2026.
