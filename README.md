@@ -269,6 +269,8 @@ ruff check .
 - Paper mode is the default and needs no keys. Live trading needs two separate explicit opt-ins.
 - Keys are read from environment variables (`.env`, git-ignored); none are stored in code or config.
 - Use exchange API keys with **trading only** permission, **no withdrawals**, and an IP allow-list.
+- Testnet mode only starts if every API URL points at a known demo/testnet host, and other exchanges are
+  refused in testnet mode until their test endpoints are checked.
 - Exchange names are checked against ccxt's list; the original dynamic `importlib` loading of arbitrary
   module names was removed.
 - `logs/` and `data/` are git-ignored because they can contain balances and order history.
