@@ -1,0 +1,45 @@
+# perp-hedger configuration. Copy and edit; API keys never go in this file (see .env.example).
+#
+# mode: paper   -> fully simulated, no network, no keys (default)
+#       testnet -> real exchange sandbox/testnet via ccxt, keys from .env
+#       live    -> real money; refused unless --live AND HEDGER_ENABLE_LIVE_TRADING=true
+mode: paper
+
+spot:
+  exchange: paper            # ccxt id for testnet/live, e.g. binance, bybit, okx
+  symbol: BTC/USDT
+  api_key_env: SPOT_API_KEY
+  api_secret_env: SPOT_API_SECRET
+
+perp:
+  exchange: paper            # e.g. binanceusdm, bybit
+  symbol: BTC/USDT:USDT      # ccxt unified linear perpetual symbol
+  api_key_env: PERP_API_KEY
+  api_secret_env: PERP_API_SECRET
+
+strategy:
+  hedge_ratio: 1.0           # 1.0 = fully hedge the spot inventory
+  target_delta: 0            # desired net exposure in base units
+  rebalance_threshold: 0.02  # act only when |net delta - target| exceeds this (base units)
+  min_order_size: 0.001
+  max_order_size: 0.5        # cap per order to limit market impact
+  amount_step: 0.001         # exchange lot size
+  order_type: market         # market | ioc (limit immediate-or-cancel with slippage cap)
+  slippage_bps: 10           # IOC price offset from best bid/ask
+  poll_interval_seconds: 1
+  max_iterations: 30         # remove (or set null) to run until Ctrl+C
+  max_consecutive_errors: 5
+
+# Used only in paper mode
+paper:
+  start_price: 60000
+  volatility: 0.002          # per-tick standard deviation of the simulated price
+  spread_bps: 2
+  fee_bps: 4                 # taker fee applied to perp fills
+  start_spot_balance: 1.0
+  start_perp_position: 0
+  inventory_flow: 0.05       # max simulated spot inventory change per tick
+  seed: 42                   # same seed -> same simulated run
+
+journal_path: data/trades.csv
+log_dir: logs
