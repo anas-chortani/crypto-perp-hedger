@@ -73,7 +73,7 @@ net delta = hedge_ratio x spot_balance + perp_position        (a perp short is n
 
 | Area | Tools |
 |---|---|
-| Language | Python 3.10+ (tested on 3.10 and 3.13) |
+| Language | Python 3.10+ (tested on 3.10, 3.13 and 3.14) |
 | Exchange API | ccxt (REST) |
 | Config & validation | PyYAML, pydantic v2, python-dotenv |
 | Testing | pytest, pytest-cov, unittest.mock |
