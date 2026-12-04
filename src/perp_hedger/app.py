@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import os
 import sys
 
@@ -20,6 +21,41 @@ class SafetyError(Exception):
     """Raised when live trading is requested without both explicit opt-ins."""
 
 
+def connect_venues(cfg: AppConfig, allow_live: bool = False) -> tuple[ExchangeClient, ExchangeClient]:
+    """Connect to real exchange endpoints: verified test endpoints, or production behind the guard."""
+    if cfg.mode == "live" and not (allow_live and os.getenv(LIVE_ENV_FLAG, "").lower() == "true"):
+        raise SafetyError(
+            f"live trading needs both the --live flag and {LIVE_ENV_FLAG}=true in the environment"
+        )
+    env = cfg.testnet.environment
+    spot = connect_exchange(cfg.spot.exchange, *cfg.spot.credentials(), mode=cfg.mode, environment=env)
+    perp = connect_exchange(cfg.perp.exchange, *cfg.perp.credentials(), mode=cfg.mode, environment=env)
+    return spot, perp
+
+
+def run_check(cfg: AppConfig, log: logging.Logger) -> int:
+    """Read-only connectivity check for testnet mode: endpoints, market limits, balances, positions."""
+    from perp_hedger.exchanges.testnet import TestnetExchange
+
+    if cfg.mode != "testnet":
+        print("--check is for mode: testnet (paper mode needs no connection; live is not checked)")
+        return 2
+    try:
+        spot, perp = connect_venues(cfg)
+        lines = ["", f"=== Connection check ({cfg.testnet.environment}, read-only, no orders) ==="]
+        for label, client, symbol in (("SPOT", spot, cfg.spot.symbol), ("PERP", perp, cfg.perp.symbol)):
+            assert isinstance(client, TestnetExchange)
+            report = client.status_report(symbol, cfg.spot.base_asset)
+            lines.append(f"[{label}]")
+            lines += [f"  {k:<18}: {v}" for k, v in report.items()]
+    except ExchangeError as exc:
+        log.error("connection check failed: %s", exc)
+        return 1
+    print("\n".join(lines))
+    print("\nOK: both venues reachable on test endpoints.")
+    return 0
+
+
 def build_hedger(cfg: AppConfig, allow_live: bool = False) -> Hedger:
     on_tick = None
     if cfg.mode == "paper":
@@ -35,13 +71,7 @@ def build_hedger(cfg: AppConfig, allow_live: bool = False) -> Hedger:
         market.spot_venue = spot  # type: ignore[assignment]
         on_tick = market.step
     else:
-        sandbox = cfg.mode == "testnet"
-        if not sandbox and not (allow_live and os.getenv(LIVE_ENV_FLAG, "").lower() == "true"):
-            raise SafetyError(
-                f"live trading needs both the --live flag and {LIVE_ENV_FLAG}=true in the environment"
-            )
-        spot = connect_exchange(cfg.spot.exchange, *cfg.spot.credentials(), sandbox=sandbox)
-        perp = connect_exchange(cfg.perp.exchange, *cfg.perp.credentials(), sandbox=sandbox)
+        spot, perp = connect_venues(cfg, allow_live=allow_live)
 
     return Hedger(
         spot,
@@ -77,6 +107,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("-n", "--iterations", type=int, help="override strategy.max_iterations")
     parser.add_argument("--interval", type=float, help="override strategy.poll_interval_seconds")
     parser.add_argument("--live", action="store_true", help="allow mode: live (also needs env flag)")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="testnet mode: verify connection and print balances/positions, no orders",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = parser.parse_args(argv)
 
@@ -91,10 +126,17 @@ def main(argv: list[str] | None = None) -> int:
         cfg.strategy.poll_interval_seconds = args.interval
 
     log = setup_logging(cfg.log_dir)
+    if args.check:
+        return run_check(cfg, log)
+    banner = {
+        "paper": "PAPER (simulated, no network)",
+        "testnet": f"TESTNET ({cfg.testnet.environment} endpoints, test funds only)",
+        "live": "LIVE (real funds)",
+    }[cfg.mode]
     log.info(
         "perp-hedger %s starting in %s mode: spot %s %s, perp %s %s",
         __version__,
-        cfg.mode.upper(),
+        banner,
         cfg.spot.exchange,
         cfg.spot.symbol,
         cfg.perp.exchange,

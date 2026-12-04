@@ -53,7 +53,8 @@ stub exchange loader) whose core modules were missing, so it could not run. I:
 - audited the skeleton and kept its useful parts (data model, info/error logging design);
 - designed and wrote the strategy, exchange interface, paper exchange simulator and ccxt adapter;
 - added configuration validation, the CLI, the trade journal and the live-trading safety guard;
-- wrote 56 automated tests and a CI pipeline for Linux and Windows;
+- added a testnet connector for Bybit and Binance demo trading that refuses non-test endpoints;
+- wrote 78 automated tests and a CI pipeline for Linux and Windows;
 - wrote the documentation, diagrams and this case study.
 
 ## 7. Solution architecture
@@ -99,7 +100,9 @@ logic with unit tests, add the ccxt adapter tested against mocked responses, the
 | Over-trading on small changes | Rebalance band (`rebalance_threshold`) and minimum order size |
 | Large hedges moving the market | Per-order cap; the remainder is hedged on the next ticks |
 | Network failures and rate limits | All ccxt errors are wrapped in one `ExchangeError`; the loop backs off and stops cleanly after repeated failures |
-| Risk of accidental live trading | Paper by default; sandbox by default for ccxt; live needs a CLI flag *and* an environment variable |
+| Risk of accidental live trading | Paper by default; live needs a CLI flag *and* an environment variable |
+| Test environments that silently fall back to production | The testnet connector checks every API URL after switching and refuses to start if any is not a known test host |
+| A timed-out order may still have been filled | Orders are never re-sent automatically; the next tick re-reads the real position, and testnet orders are polled until final |
 | Testing without exchange access | Paper exchange for integration tests; `unittest.mock` stand-ins for ccxt responses |
 | Original code loaded modules by name with `importlib` | Replaced with a check against ccxt's list of known exchanges |
 
@@ -116,19 +119,20 @@ For a business holding crypto inventory, a tool like this:
 
 These are the only results claimed, and all were produced in December 2026:
 
-- 56 automated tests pass on Python 3.10 and 3.13; line coverage 97% (pytest-cov).
+- 78 automated tests pass on Python 3.10 and 3.13; line coverage 97% (pytest-cov).
+- Real ccxt client objects for Bybit (demo, testnet) and Binance (demo) switch to test hosts, checked offline.
 - A clean install from the repository works on Python 3.10 (`pip install -e ".[dev]"`, tests, paper run).
 - In a 200-tick seeded paper simulation with the example config, net delta returned inside the ±0.02 BTC band
   after every hedge once the initial 1 BTC position had been hedged (the first hedge is capped at 0.5 BTC per
   order, so the initial position takes two ticks). These numbers come from simulated data, not a market.
 
-Not verified: behaviour on a real exchange testnet or live account, latency, and profitability (the bot is a
+Not verified: behaviour on a live test exchange (demo/testnet) or a live account, latency, and profitability (the bot is a
 risk-management tool, not a profit strategy).
 
 ## 13. Limitations
 
 One asset pair per process; REST polling rather than WebSockets; no funding-rate, margin or liquidation
-monitoring; no historical backtester; not yet run against an exchange testnet. See the README for details.
+monitoring; no historical backtester; testnet mode not yet run against a live test exchange. See the README for details.
 
 ## 14. Potential commercial applications
 

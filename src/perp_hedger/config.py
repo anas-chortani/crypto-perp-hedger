@@ -63,12 +63,17 @@ class PaperConfig(BaseModel):
     seed: int | None = 42
 
 
+class TestnetConfig(BaseModel):
+    environment: Literal["demo", "testnet"] = "demo"
+
+
 class AppConfig(BaseModel):
     mode: Literal["paper", "testnet", "live"] = "paper"
     spot: VenueConfig
     perp: VenueConfig
     strategy: StrategyConfig
     paper: PaperConfig = PaperConfig()
+    testnet: TestnetConfig = TestnetConfig()
     journal_path: str = "data/trades.csv"
     log_dir: str = "logs"
 
@@ -82,6 +87,16 @@ class AppConfig(BaseModel):
             raise ValueError("mode 'paper' requires exchange: paper for both spot and perp")
         if self.mode != "paper" and "paper" in (self.spot.exchange, self.perp.exchange):
             raise ValueError(f"mode '{self.mode}' cannot use the paper exchange")
+        if self.mode == "testnet":
+            from perp_hedger.exchanges.testnet import SUPPORTED
+
+            env = self.testnet.environment
+            for venue in (self.spot, self.perp):
+                if env not in SUPPORTED.get(venue.exchange.lower(), {}):
+                    supported = ", ".join(f"{ex} ({'/'.join(envs)})" for ex, envs in SUPPORTED.items())
+                    raise ValueError(
+                        f"testnet mode: '{venue.exchange}' has no supported '{env}' environment ({supported})"
+                    )
         return self
 
 

@@ -63,3 +63,26 @@ def test_credentials_read_from_env(monkeypatch, write_config, example_config_dic
     monkeypatch.setenv("SPOT_API_SECRET", "s")
     cfg = load_config(write_config(example_config_dict), env_file=None)
     assert cfg.spot.credentials() == ("k", "s")
+
+
+def test_testnet_mode_accepts_supported_exchanges(write_config, example_config_dict):
+    example_config_dict.update(mode="testnet", testnet={"environment": "testnet"})
+    example_config_dict["spot"]["exchange"] = "bybit"
+    example_config_dict["perp"]["exchange"] = "bybit"
+    assert load_config(write_config(example_config_dict), env_file=None).testnet.environment == "testnet"
+
+
+@pytest.mark.parametrize("spot,perp,env", [("okx", "okx", "demo"), ("binance", "binanceusdm", "testnet")])
+def test_testnet_mode_rejects_unsupported(write_config, example_config_dict, spot, perp, env):
+    example_config_dict.update(mode="testnet", testnet={"environment": env})
+    example_config_dict["spot"]["exchange"] = spot
+    example_config_dict["perp"]["exchange"] = perp
+    with pytest.raises(ConfigError, match="no supported"):
+        load_config(write_config(example_config_dict), env_file=None)
+
+
+def test_testnet_example_config_is_valid():
+    from conftest import ROOT
+
+    cfg = load_config(ROOT / "conf" / "strategy" / "config.testnet.example.yml", env_file=None)
+    assert cfg.mode == "testnet" and cfg.spot.exchange == cfg.perp.exchange == "bybit"

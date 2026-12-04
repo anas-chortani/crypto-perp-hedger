@@ -9,8 +9,10 @@ flowchart LR
     A --> H[Hedger<br/>strategy loop]
     H --> I{{ExchangeClient<br/>interface}}
     I --> P[PaperExchange<br/>+ PaperMarket simulator]
-    I --> C[CcxtExchange<br/>adapter]
-    C --> X[(ccxt)]
-    X --> V[Binance / Bybit / OKX ...<br/>testnet or live]
+    I --> T[TestnetExchange<br/>verified test hosts]
+    I --> C[CcxtExchange<br/>live, guarded]
+    T --> X[(ccxt)]
+    C --> X
+    X --> V[Bybit / Binance<br/>demo, testnet or live]
     H --> J[TradeJournal<br/>data/trades.csv]
     H --> G[Logging<br/>console + logs/]

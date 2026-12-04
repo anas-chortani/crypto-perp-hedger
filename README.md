@@ -4,13 +4,14 @@
 
 [![CI](https://github.com/OWNER/crypto-perp-hedger/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/crypto-perp-hedger/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.13-blue)
-![Tests](https://img.shields.io/badge/tests-56%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-78%20passing-brightgreen)
 ![Mode](https://img.shields.io/badge/default-paper%20trading-orange)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-> Status: working prototype. Paper mode (fully simulated) is tested end to end. Exchange testnet/live
-> connectivity goes through [ccxt](https://github.com/ccxt/ccxt) and is covered by mocked tests only; it
-> has not yet been run against a real exchange testnet. See [Current limitations](#current-limitations).
+> Status: working prototype. Paper mode (fully simulated) is tested end to end. Testnet mode (Bybit and
+> Binance demo trading, Bybit testnet, via [ccxt](https://github.com/ccxt/ccxt)) is implemented and its
+> endpoint switching is verified offline, but it **has not yet been run against a live test exchange**.
+> See [Current limitations](#current-limitations).
 
 ![Paper-mode run](assets/portfolio/screenshots/terminal-paper-run.png)
 
@@ -59,9 +60,11 @@ net delta = hedge_ratio x spot_balance + perp_position        (a perp short is n
 | Configurable hedge | `hedge_ratio` (e.g. 1.0 = full hedge, 0.5 = half) and `target_delta` (keep some exposure on purpose) |
 | Order controls | Per-order cap (`max_order_size`), minimum size, lot-step rounding, market or IOC limit orders with a slippage cap |
 | Paper trading | In-memory exchange with a seeded random-walk price, bid/ask spread, taker fees and simulated inventory flow |
-| Exchange-agnostic | Any exchange supported by ccxt (Binance, Bybit, OKX, ...) through one adapter; sandbox/testnet on by default |
+| Exchange-agnostic | Exchange access through ccxt and one small interface; adding a venue means one adapter class |
+| Testnet mode | Bybit demo/testnet and Binance demo trading; refuses to start unless every API URL is a test host; read-only `--check` command |
+| Order monitoring | In testnet mode each order is polled until filled/cancelled and the confirmed fill, price and fee are logged |
 | Validated config | YAML config checked with pydantic (types, ranges, matching assets, mode/exchange consistency) |
-| Resilience | Exchange errors are caught, retried with exponential backoff and the bot stops after N consecutive failures |
+| Resilience | Read calls retried with backoff on network errors; orders never auto-resent (avoids double hedges); stop after N consecutive failures |
 | Live-trading guard | `mode: live` is refused unless both the `--live` flag and `HEDGER_ENABLE_LIVE_TRADING=true` are set |
 | Audit trail | Every order appended to `data/trades.csv`; logs to console, `logs/info.log` and `logs/error.log` |
 | Precision | All prices and sizes use `Decimal`, converted to float only at the ccxt boundary |
@@ -91,9 +94,11 @@ flowchart LR
     A --> H[Hedger<br/>strategy loop]
     H --> I{{ExchangeClient<br/>interface}}
     I --> P[PaperExchange<br/>+ PaperMarket simulator]
-    I --> C[CcxtExchange<br/>adapter]
-    C --> X[(ccxt)]
-    X --> V[Binance / Bybit / OKX ...<br/>testnet or live]
+    I --> T[TestnetExchange<br/>verified test hosts]
+    I --> C[CcxtExchange<br/>live, guarded]
+    T --> X[(ccxt)]
+    C --> X
+    X --> V[Bybit / Binance<br/>demo, testnet or live]
     H --> J[TradeJournal<br/>data/trades.csv]
     H --> G[Logging<br/>console + logs/]
 ```
@@ -139,9 +144,11 @@ crypto-perp-hedger/
 │   └── exchanges/
 │       ├── base.py         # ExchangeClient interface, ExchangeError
 │       ├── paper.py        # PaperMarket simulator + PaperExchange
-│       └── ccxt_client.py  # ccxt adapter (sandbox by default)
+│       ├── ccxt_client.py  # ccxt adapter with read retries
+│       └── testnet.py      # demo/testnet connector, endpoint guard, order confirmation
 ├── conf/strategy/config.yml   # example configuration (paper mode)
-├── tests/                     # 56 pytest tests, no network needed
+├── conf/strategy/config.testnet.example.yml  # Bybit demo example
+├── tests/                     # 78 pytest tests, no network needed
 ├── scripts/plot_paper_run.py  # generates the paper-run chart
 ├── docs/                      # case study, diagrams, handover notes
 ├── assets/portfolio/          # screenshots and diagrams
@@ -185,7 +192,8 @@ The main ones:
 
 | Key | Default | Meaning |
 |---|---|---|
-| `mode` | `paper` | `paper` (simulated), `testnet` (exchange sandbox), `live` (guarded) |
+| `mode` | `paper` | `paper` (simulated), `testnet` (exchange demo/testnet), `live` (guarded) |
+| `testnet.environment` | `demo` | `demo` (Bybit or Binance demo trading) or `testnet` (Bybit testnet) |
 | `spot.exchange` / `perp.exchange` | `paper` | `paper` or a ccxt id such as `binance`, `binanceusdm`, `bybit` |
 | `spot.symbol` / `perp.symbol` | `BTC/USDT`, `BTC/USDT:USDT` | ccxt unified symbols; base assets must match |
 | `strategy.hedge_ratio` | `1.0` | Fraction of the spot balance to hedge (0 to 2) |
@@ -223,15 +231,23 @@ final price (sim) : 59922.40
 
 (Output from the default paper config; all figures are simulated.)
 
-**Testnet:** set `mode: testnet`, set the exchanges to ccxt ids, put testnet keys in `.env`, then run
-`perp-hedger`. Check that your exchange still offers a testnet through ccxt; some have moved to "demo trading"
-accounts. **Live:** requires `mode: live`, `HEDGER_ENABLE_LIVE_TRADING=true` and `perp-hedger --live`. Do
+**Testnet (test funds only):** copy `conf/strategy/config.testnet.example.yml` to
+`conf/strategy/config.testnet.yml` (git-ignored) and follow the steps at its top: create a Bybit demo-trading
+API key without withdrawal permission, put it in `.env`, then
+
+```bash
+perp-hedger -c conf/strategy/config.testnet.yml --check   # read-only: endpoints, limits, balance, position
+perp-hedger -c conf/strategy/config.testnet.yml -n 10     # hedge with test funds
+```
+
+Supported: `bybit` (`demo` or `testnet`), `binance` + `binanceusdm` (`demo`). Other exchanges are refused in
+testnet mode because their test endpoints have not been checked. **Live:** requires `mode: live`, `HEDGER_ENABLE_LIVE_TRADING=true` and `perp-hedger --live`. Do
 not run live without testing on a testnet first.
 
 ## Testing
 
 ```bash
-pytest                                  # 56 tests, about 1 second, no network
+pytest                                  # 78 tests, about 1 second, no network
 pytest --cov=perp_hedger                # with coverage (97% at last run)
 ruff check .
 ```
@@ -241,9 +257,10 @@ ruff check .
 | `test_compute_hedge.py` | Decision logic: thresholds, direction, size cap, lot rounding, hedge ratio, target delta |
 | `test_config.py` | Valid example config, missing/empty/malformed files, out-of-range values, env credentials |
 | `test_paper_exchange.py` | Fills at bid/ask, fees, IOC crossing rules, invalid orders, reproducible seeds |
-| `test_ccxt_client.py` | ccxt adapter against a mocked client: parsing, signed positions, order mapping, error wrapping |
+| `test_ccxt_client.py` | ccxt adapter against a mocked client: parsing, signed positions, order mapping, retries, orders never resent |
+| `test_testnet.py` | Real ccxt clients switched to demo/testnet hosts, production-URL guard, unsupported venues, order confirmation, read-only check |
 | `test_hedger.py` | Full loop: hedges to neutral, journal, recovery from outages, stop after repeated errors, Ctrl+C |
-| `test_app.py` | CLI smoke run, bad config exit code, live-trading guard, testnet without keys fails safely |
+| `test_app.py` | CLI smoke run, bad config exit code, live-trading guard, testnet without keys fails safely, `--check` output |
 
 ![Test results](assets/portfolio/screenshots/pytest-results.png)
 
@@ -258,7 +275,8 @@ ruff check .
 
 ## Current limitations
 
-- **Not yet tested against a real exchange testnet.** The ccxt adapter is verified with mocked responses only.
+- **Not yet run against a live test exchange.** Endpoint switching is verified with real ccxt objects offline,
+  and exchange responses with mocks; a `--check` and a short demo run on Bybit are the next verification step.
 - One hedge pair per process; no multi-asset portfolio hedging.
 - Polling over REST; no WebSocket streaming of balances or fills.
 - No funding-rate awareness, margin/liquidation monitoring or position reconciliation after partial fills.
@@ -268,7 +286,7 @@ ruff check .
 
 ## Future improvements
 
-- Run and document a session on Binance or Bybit testnet.
+- Run and document a session on Bybit demo trading (`--check`, then a 10-tick run).
 - WebSocket feeds (ccxt.pro) for faster reaction.
 - Funding-rate and margin-ratio monitoring with alerts (e.g. Telegram).
 - Historical backtest mode using recorded prices and fills.
