@@ -54,7 +54,7 @@ stub exchange loader) whose core modules were missing, so it could not run. I:
 - designed and wrote the strategy, exchange interface, paper exchange simulator and ccxt adapter;
 - added configuration validation, the CLI, the trade journal and the live-trading safety guard;
 - added a testnet connector for Bybit and Binance demo trading that refuses non-test endpoints;
-- wrote 78 automated tests and a CI pipeline for Linux and Windows;
+- wrote 79 automated tests and a CI pipeline for Linux and Windows;
 - wrote the documentation, diagrams and this case study.
 
 ## 7. Solution architecture
@@ -119,13 +119,13 @@ For a business holding crypto inventory, a tool like this:
 
 These are the only results claimed, and all were produced in December 2026:
 
-- 78 automated tests pass on Python 3.10 and 3.13; line coverage 97% (pytest-cov).
+- 78 automated tests passed on Python 3.10 and 3.13, and the current 79 on Windows with Python 3.14; line coverage 97% (pytest-cov).
 - Real ccxt client objects for Bybit (demo, testnet) and Binance (demo) switch to test hosts, checked offline.
 - A clean install from the repository works on Python 3.10 (`pip install -e ".[dev]"`, tests, paper run).
 - In a 200-tick seeded paper simulation with the example config, net delta returned inside the ±0.02 BTC band
   after every hedge once the initial 1 BTC position had been hedged (the first hedge is capped at 0.5 BTC per
   order, so the initial position takes two ticks). These numbers come from simulated data, not a market.
-- One 10-tick Bybit demo session (test funds, 2026-12-04): 5 market orders of 0.01 BTC filled, net delta went from
+- One 10-tick Bybit demo session (test funds, 2026-12-04), hedging 5% of a 1 BTC balance: 5 market orders of 0.01 BTC filled, net delta of the hedged part went from
   0.050 to 0.000 with 0 exchange errors, and the exchange reported the matching -0.050 BTC position.
 
 Not verified: longer demo sessions, IOC orders, Binance demo, a live account, latency, and profitability (the bot is a

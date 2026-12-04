@@ -279,7 +279,8 @@ ruff check .
 ## Current limitations
 
 - **Live-test coverage is one short session.** On 2026-12-04, `--check` and a 10-tick run succeeded on Bybit demo
-  trading: 5 market orders of 0.01 BTC filled, net delta went from 0.050 to 0.000, 0 exchange errors, and a second
+  trading: with `hedge_ratio: 0.05` (5% of a 1 BTC balance), 5 market orders of 0.01 BTC filled, net delta (as
+  defined above, for the hedged 5%) went from 0.050 to 0.000, 0 exchange errors, and a second
   `--check` confirmed the -0.050 BTC position. IOC orders, partial fills, reconnects and long runs were not
   exercised there. Binance demo and Bybit testnet are verified offline only; live mode has never been run.
 - One hedge pair per process; no multi-asset portfolio hedging.
