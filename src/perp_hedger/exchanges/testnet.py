@@ -29,6 +29,10 @@ SUPPORTED: dict[str, dict[str, str]] = {
     "binanceusdm": {"demo": "demo-"},
 }
 
+# Extra fetch_order params. ccxt's Bybit fetch_order only searches the account's recent orders and
+# raises ArgumentsRequired unless told that is fine; we only query orders placed moments ago.
+FETCH_ORDER_PARAMS: dict[str, dict[str, Any]] = {"bybit": {"acknowledged": True}}
+
 FINAL_STATUSES = {"closed", "canceled", "cancelled", "expired", "rejected"}
 
 
@@ -109,9 +113,10 @@ class TestnetExchange(CcxtExchange):
 
     def confirm_order(self, order: Order, symbol: str, proposal: OrderProposal) -> Order:
         """Poll the exchange until the order reaches a final state (market/IOC orders do quickly)."""
+        params = FETCH_ORDER_PARAMS.get(self.name, {})
         for _ in range(self.order_poll_attempts):
             try:
-                raw = self._call("fetch_order", order.id, symbol)
+                raw = self._call("fetch_order", order.id, symbol, params)
             except ExchangeError as exc:
                 log.warning("could not fetch order %s yet: %s", order.id, exc)
                 raw = None

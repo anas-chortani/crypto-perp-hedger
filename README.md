@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/OWNER/crypto-perp-hedger/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/crypto-perp-hedger/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.14-blue)
-![Tests](https://img.shields.io/badge/tests-78%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-79%20passing-brightgreen)
 ![Mode](https://img.shields.io/badge/default-paper%20trading-orange)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -148,7 +148,7 @@ crypto-perp-hedger/
 │       └── testnet.py      # demo/testnet connector, endpoint guard, order confirmation
 ├── conf/strategy/config.yml   # example configuration (paper mode)
 ├── conf/strategy/config.testnet.example.yml  # Bybit demo example
-├── tests/                     # 78 pytest tests, no network needed
+├── tests/                     # 79 pytest tests, no network needed
 ├── scripts/plot_paper_run.py  # generates the paper-run chart
 ├── docs/                      # case study, diagrams, handover notes
 ├── assets/portfolio/          # screenshots and diagrams
@@ -247,7 +247,7 @@ not run live without testing on a testnet first.
 ## Testing
 
 ```bash
-pytest                                  # 78 tests, about 1 second, no network
+pytest                                  # 79 tests, about 1 second, no network
 pytest --cov=perp_hedger                # with coverage (97% at last run)
 ruff check .
 ```

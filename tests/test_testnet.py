@@ -99,6 +99,57 @@ def test_order_confirmed_by_polling(bybit):
     assert bybit.client.fetch_order.call_count == 2
 
 
+def test_bybit_confirmation_passes_real_ccxt_fetch_order():
+    """ccxt's Bybit fetch_order refuses unified accounts unless the caller acknowledges its limits.
+    Only the HTTP endpoint is mocked here, so ccxt's own argument checks run."""
+    client = real_client("bybit")
+    client.set_markets(
+        [
+            client.safe_market_structure(
+                {
+                    "id": "BTCUSDT",
+                    "symbol": PERP,
+                    "base": "BTC",
+                    "quote": "USDT",
+                    "settle": "USDT",
+                    "type": "swap",
+                    "swap": True,
+                    "contract": True,
+                    "linear": True,
+                    "contractSize": 1.0,
+                }
+            )
+        ]
+    )
+    ex = TestnetExchange(client, environment="demo", **nosleep)
+    client.privateGetV5OrderRealtime = MagicMock(
+        return_value={
+            "retCode": 0,
+            "result": {
+                "list": [
+                    {
+                        "symbol": "BTCUSDT",
+                        "orderId": "9",
+                        "orderType": "Market",
+                        "orderStatus": "Filled",
+                        "side": "Sell",
+                        "qty": "0.01",
+                        "cumExecQty": "0.01",
+                        "cumExecValue": "600",
+                        "cumExecFee": "0.33",
+                        "cumFeeDetail": {"USDT": "0.33"},
+                        "avgPrice": "60000",
+                    }
+                ]
+            },
+        }
+    )
+    client.create_order = MagicMock(return_value={"id": "9", "side": "sell"})
+    order = ex.place_order(PERP, OrderProposal(None, D("0.01"), Side.SELL, OrderType.MARKET))
+    assert order.size == D("0.01") and order.price == D("60000") and order.fee == D("0.33")
+    assert "acknowledged" not in client.privateGetV5OrderRealtime.call_args.args[0]
+
+
 def test_unconfirmed_order_returned_without_crash(bybit):
     bybit.client.create_order = MagicMock(
         return_value={"id": "8", "status": "open", "filled": 0, "side": "buy"}
