@@ -3,7 +3,7 @@
 **A Python bot that keeps a crypto spot inventory delta-neutral by automatically adjusting a short perpetual futures position.**
 
 [![CI](https://github.com/OWNER/crypto-perp-hedger/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/crypto-perp-hedger/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%20%7C%203.13-blue)
+![Python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.14-blue)
 ![Tests](https://img.shields.io/badge/tests-78%20passing-brightgreen)
 ![Mode](https://img.shields.io/badge/default-paper%20trading-orange)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
