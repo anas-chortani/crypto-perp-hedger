@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6"]
+assets = ["matplotlib>=3.8"]
 
 [project.scripts]
 perp-hedger = "perp_hedger.app:main"
